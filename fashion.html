@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StyleScanner | AI Fashion Assistant</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --primary:#6c5ce7;
+  --secondary:#a29bfe;
+  --accent:#ff6b6b;
+  --text:#2d3436;
+  --muted:#636e72;
+  --card:rgba(255,255,255,.75);
+  --shadow:0 25px 60px rgba(0,0,0,.15);
+  --radius:22px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+
+/* ================= AESTHETIC BACKGROUND ================= */
+body{
+  min-height:100vh;
+  color:var(--text);
+  overflow-x:hidden;
+  position:relative;
+  background:
+    radial-gradient(circle at 10% 20%, #dfe3ff 0%, transparent 40%),
+    radial-gradient(circle at 90% 10%, #ffd6e8 0%, transparent 35%),
+    radial-gradient(circle at 80% 90%, #e8ddff 0%, transparent 40%),
+    linear-gradient(180deg, #f6f7fb, #eef1ff);
+}
+
+/* Floating blobs */
+.aesthetic-bg{
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  overflow:hidden;
+}
+.aesthetic-bg span{
+  position:absolute;
+  width:320px;
+  height:320px;
+  border-radius:50%;
+  filter:blur(90px);
+  opacity:.35;
+  animation:floatBlob 20s infinite alternate ease-in-out;
+}
+.aesthetic-bg span:nth-child(1){background:#a29bfe;top:-80px;left:-80px;}
+.aesthetic-bg span:nth-child(2){background:#ffb6c1;bottom:-100px;right:-100px;animation-duration:24s;}
+.aesthetic-bg span:nth-child(3){background:#6c5ce7;top:60%;left:60%;width:260px;height:260px;animation-duration:28s;}
+
+@keyframes floatBlob{
+  from{transform:translate(0,0);}
+  to{transform:translate(-40px,40px);}
+}
+
+/* ================= HEADER ================= */
+header{
+  background:linear-gradient(135deg,var(--primary),var(--secondary));
+  color:#fff;
+  padding:30px;
+  text-align:center;
+  border-bottom-left-radius:35px;
+  border-bottom-right-radius:35px;
+  box-shadow:var(--shadow);
+}
+header h1{font-size:2rem;font-weight:700;}
+header p{font-size:.9rem;opacity:.9}
+
+/* ================= MAIN ================= */
+main{
+  max-width:700px;
+  margin:auto;
+  padding:35px 18px 70px;
+  display:flex;
+  flex-direction:column;
+  gap:28px;
+}
+
+/* ================= CAMERA ================= */
+#camera-container{
+  aspect-ratio:3/4;
+  border-radius:var(--radius);
+  overflow:hidden;
+  background:var(--card);
+  backdrop-filter:blur(16px);
+  box-shadow:var(--shadow);
+  position:relative;
+}
+
+video,canvas,img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+canvas,img{display:none}
+
+/* Scan line */
+.scan-line{
+  position:absolute;
+  inset:0;
+  height:3px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  animation:scan 2.8s linear infinite;
+  opacity:.7;
+}
+@keyframes scan{from{top:-5%}to{top:105%}}
+
+/* ================= FEATURES ================= */
+.features{
+  display:flex;
+  justify-content:center;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.feature-chip{
+  padding:9px 18px;
+  font-size:.75rem;
+  background:rgba(255,255,255,.45);
+  backdrop-filter:blur(10px);
+  border-radius:999px;
+  box-shadow:0 8px 25px rgba(0,0,0,.1);
+}
+
+/* ================= BUTTONS ================= */
+.controls{
+  display:flex;
+  justify-content:center;
+  gap:16px;
+}
+button{
+  border:none;
+  padding:14px 32px;
+  border-radius:999px;
+  font-weight:600;
+  cursor:pointer;
+  transition:.3s;
+}
+.primary{
+  background:linear-gradient(135deg,var(--primary),var(--secondary));
+  color:#fff;
+  box-shadow:0 16px 40px rgba(108,92,231,.4);
+}
+.secondary{
+  background:rgba(255,255,255,.85);
+}
+button:hover{transform:translateY(-3px)}
+button:active{transform:scale(.96)}
+
+/* ================= LOADING ================= */
+#loading{
+  text-align:center;
+  display:none;
+  color:var(--primary);
+  font-weight:600;
+  animation:pulse 1.4s infinite;
+}
+@keyframes pulse{50%{opacity:.5}}
+
+/* ================= RESULTS ================= */
+#results-area{display:none}
+.result-card{
+  background:var(--card);
+  backdrop-filter:blur(18px);
+  border-radius:var(--radius);
+  padding:26px;
+  box-shadow:var(--shadow);
+}
+.detected{
+  font-size:1.4rem;
+  font-weight:700;
+  color:var(--primary);
+  margin-bottom:18px;
+}
+.suggestion-item{
+  background:rgba(255,255,255,.85);
+  padding:18px;
+  border-radius:16px;
+  margin-bottom:14px;
+  box-shadow:0 10px 25px rgba(0,0,0,.08);
+}
+.suggestion-item h4{margin-bottom:6px}
+.suggestion-item p{font-size:.85rem;color:var(--muted)}
+.suggestion-link{
+  font-size:.85rem;
+  font-weight:600;
+  color:var(--accent);
+  text-decoration:none;
+}
+.suggestion-link:hover{text-decoration:underline}
+
+/* ================= FOOTER ================= */
+footer{
+  text-align:center;
+  font-size:.8rem;
+  padding:22px;
+  color:var(--muted);
+}
+</style>
+</head>
+
+<body>
+
+<div class="aesthetic-bg">
+  <span></span><span></span><span></span>
+</div>
+
+<header>
+  <h1>✨ StyleScanner</h1>
+  <p>Scan outfits · Get smart fashion tips</p>
+</header>
+
+<main>
+
+  <div id="camera-container">
+    <video id="video" autoplay playsinline></video>
+    <canvas id="canvas"></canvas>
+    <img id="captured-image">
+    <div class="scan-line"></div>
+  </div>
+
+  <div class="features">
+    <div class="feature-chip">AI Outfit Detection</div>
+    <div class="feature-chip">Color Matching</div>
+    <div class="feature-chip">Smart Styling</div>
+    <div class="feature-chip">Shop Links</div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="btn-capture">📸 Scan Outfit</button>
+    <button class="secondary" id="btn-retake" style="display:none">🔄 Retake</button>
+  </div>
+
+  <div id="loading">🤖 Analyzing your style…</div>
+
+  <div id="results-area">
+    <div class="result-card">
+      <div class="detected">Detected: <span id="outfit-name"></span></div>
+      <div id="suggestion-list"></div>
+    </div>
+  </div>
+
+</main>
+
+<footer>© 2025 StyleScanner · Fashion AI Demo</footer>
+
+<script>
+const video=document.getElementById("video");
+const canvas=document.getElementById("canvas");
+const img=document.getElementById("captured-image");
+const captureBtn=document.getElementById("btn-capture");
+const retakeBtn=document.getElementById("btn-retake");
+const loading=document.getElementById("loading");
+const results=document.getElementById("results-area");
+const outfitName=document.getElementById("outfit-name");
+const list=document.getElementById("suggestion-list");
+
+navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}})
+.then(stream=>video.srcObject=stream);
+
+captureBtn.onclick=()=>{
+  canvas.width=video.videoWidth;
+  canvas.height=video.videoHeight;
+  canvas.getContext("2d").drawImage(video,0,0);
+  img.src=canvas.toDataURL();
+  video.style.display="none";
+  img.style.display="block";
+  captureBtn.style.display="none";
+  retakeBtn.style.display="inline-block";
+  loading.style.display="block";
+  setTimeout(showResults,2000);
+};
+
+retakeBtn.onclick=()=>{
+  img.style.display="none";
+  video.style.display="block";
+  captureBtn.style.display="inline-block";
+  retakeBtn.style.display="none";
+  loading.style.display="none";
+  results.style.display="none";
+};
+
+function showResults(){
+  loading.style.display="none";
+  results.style.display="block";
+
+  const outfits=[
+    {name:"Casual Denim Look",tips:[
+      {text:"Chelsea Boots",link:"https://www.zara.com"},
+      {text:"Leather Watch",link:"https://www.fossil.com"},
+      {text:"Layer Hoodie",link:"https://www.nike.com"}
+    ]},
+    {name:"Formal Outfit",tips:[
+      {text:"Pocket Square",link:"https://www.hugoboss.com"},
+      {text:"Belt & Shoes Match",link:"https://www.clarks.com"},
+      {text:"Turtleneck",link:"https://www.uniqlo.com"}
+    ]},
+    {name:"Athleisure Style",tips:[
+      {text:"Bomber Jacket",link:"https://www.adidas.com"},
+      {text:"Crossbody Bag",link:"https://www.nike.com"},
+      {text:"Fitted Joggers",link:"https://www.asos.com"}
+    ]}
+  ];
+
+  const choice=outfits[Math.floor(Math.random()*outfits.length)];
+  outfitName.textContent=choice.name;
+  list.innerHTML="";
+  choice.tips.forEach(t=>{
+    const d=document.createElement("div");
+    d.className="suggestion-item";
+    d.innerHTML=`<h4>${t.text}</h4><p>Upgrade your look with this item.</p><a href="${t.link}" target="_blank" class="suggestion-link">Shop →</a>`;
+    list.appendChild(d);
+  });
+}
+</script>
+
+</body>
+</html>
